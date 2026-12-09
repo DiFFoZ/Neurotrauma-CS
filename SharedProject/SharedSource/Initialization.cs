@@ -1,19 +1,18 @@
-using Barotrauma;
-using Barotrauma.Plugins;
-using HarmonyLib;
-using Microsoft.Xna.Framework;
-using Barotrauma.LuaCs.Events;
 using MoonSharp.Interpreter;
+using System.ComponentModel;
 
 
 namespace Neurotrauma;
 
 public partial class Initialization : IAssemblyPlugin
 {
+    public static Initialization Instance { get; private set; }
+
     public IConfigService ConfigService { get; set; }
     public IEventService EventService { get; set; }
     public IPluginManagementService PluginService { get; set; }
     public ILoggerService LoggerService { get; set; }
+    public IConsoleCommandsService CommandsService { get; set; }
     public ILuaScriptManagementService luaScriptManagementService = LuaCsSetup.Instance.LuaScriptManagementService;
 
     public static NTAfflictions.NTAfflictionsLoader NTAfflLoader = new NTAfflictions.NTAfflictionsLoader(NTInfo.Name);
@@ -28,6 +27,8 @@ public partial class Initialization : IAssemblyPlugin
     [MoonSharpHidden]
     public void Initialize()
     {
+        Instance = this;
+
         LuaCompat.RegisterTypes();
 
         PluginService.TryGetPackageForPlugin<Initialization>(out NeurotraumaContentPackage);
@@ -65,17 +66,6 @@ public partial class Initialization : IAssemblyPlugin
     public void PreInitPatching()
     {
     }
-
-    // Unload certain parts of the mod.
-    [MoonSharpHidden]
-    public void Dispose()
-    {
-        harmony?.UnpatchSelf();
-        DisposeClient();
-    }
-
-    partial void DisposeClient();
-    partial void DisposeServer();
 
     [MoonSharpHidden]
     public void OnLoadCompleted()
@@ -116,4 +106,22 @@ public partial class Initialization : IAssemblyPlugin
 
         //BotTreatment.InitBotTreatment(); // Bot Treatment code
     }
+
+    // Unload certain parts of the mod.
+    [MoonSharpHidden]
+    public void Dispose()
+    {
+        harmony?.UnpatchSelf();
+
+        EventService.ClearAllSubscribers();
+        CommandsService.RemoveRegisteredCommands();
+
+        LuaCsSetup.Instance.Timer.Clear();
+
+        DisposeProjectSpecific();
+
+        Instance = null;
+    }
+
+    private partial void DisposeProjectSpecific();
 }

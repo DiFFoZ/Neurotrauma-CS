@@ -1,9 +1,4 @@
-﻿using System;
-using System.IO;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json;
-using Barotrauma;
+﻿using System.Text.Json;
 
 namespace Neurotrauma
 {
@@ -39,23 +34,23 @@ namespace Neurotrauma
         // Commands needed: 1 to list the known presets, 1 to know the current one and 1 to swap the current one. I'm not hooking up settings changing to this.
         public static void RegisterPresetCommands()
         {
-            LuaCsSetup.Instance.Game.AddCommand("nt_listpresets", "Lists available Neurotrauma config presets.",
-                new LuaCsAction(args =>
+            HF.AddCommand("nt_listpresets", "Lists available Neurotrauma config presets.",
+                args =>
                 {
                     foreach (string Name in CollectPresets().Keys)
                     {
                         HF.Print("- " + Name);
                     }
-                }));
+                });
 
-            LuaCsSetup.Instance.Game.AddCommand("nt_currentpreset", "Shows the active Neurotrauma config preset path.",
-                new LuaCsAction(args =>
+            HF.AddCommand("nt_currentpreset", "Shows the active Neurotrauma config preset path.",
+                args =>
                 {
                     HF.Print("Current preset: " + CurrentConfigPath);
-                }));
+                });
 
-            LuaCsSetup.Instance.Game.AddCommand("nt_loadpreset", "nt_loadpreset <name>: loads a Neurotrauma config preset.",
-                new LuaCsAction(args =>
+            HF.AddCommand("nt_loadpreset", "nt_loadpreset <name>: loads a Neurotrauma config preset.",
+                args =>
                 {
                     // Command arguments are a string list so we gotta yoink them individually.
                     var Parts = new List<string>();
@@ -85,8 +80,7 @@ namespace Neurotrauma
                     SendConfig();
 
                     HF.Print("Loaded preset: " + Name);
-                }),
-                new LuaCsFunc(args => new string[][] { CollectPresets().Keys.ToArray() }));
+                }, () => [[.. CollectPresets().Keys]]);
         }
     }
 }

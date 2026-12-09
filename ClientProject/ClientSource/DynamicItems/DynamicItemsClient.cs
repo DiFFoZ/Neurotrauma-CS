@@ -61,6 +61,8 @@ namespace Neurotrauma
 
         public static void InitDynamicItemsClient()
         {
+            return;
+
             // Manual harmony patch for fabricators cause it decided to say fuck you, function at the bottom
             try
             {
@@ -90,7 +92,7 @@ namespace Neurotrauma
                 HF.PrintError($"NT Dynamic Items Harmony patch failed at step 1, Exception: {ex}");
             }
 
-            // PRICE CHANGING
+            /*// PRICE CHANGING
             // Hook into the price-determining function and add a multiplier
             LuaCsSetup.Instance.Hook.Patch(
                 "NT.GetAdjustedItemBuyPrice",       // identifier for our Patch
@@ -201,10 +203,10 @@ namespace Neurotrauma
                     return null;
                 }),
                 ILuaCsHook.HookMethodType.After
-            );
+            );*/
 
             // Force config sync on round start to ensure everything syncs cleanly
-            LuaCsSetup.Instance.Hook.Add("roundStart", "forcesyncconfig", (params object[] args) =>
+            Hooks.AddLuaHook("roundStart", "forcesyncconfig", (params object[] args) =>
             {
                 try
                 {

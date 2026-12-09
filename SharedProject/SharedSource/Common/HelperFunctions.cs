@@ -1,4 +1,5 @@
-﻿using Barotrauma.Networking;
+﻿using Barotrauma.LuaCs.Events;
+using Barotrauma.Networking;
 using MoonSharp.Interpreter;
 using System.Xml.Linq;
 using static Barotrauma.CharacterHealth;
@@ -2202,17 +2203,6 @@ namespace Neurotrauma
             return blockedItems;
         }
 
-        /// <summary>
-        /// Adds a lua hook to the event service.
-        /// </summary>
-        /// <param name="EventName"></param>
-        /// <param name="Identifier"></param>
-        /// <param name="Callback"></param>
-        public static void AddLuaHook(string EventName, string Identifier, LuaCsFunc Callback)
-        {
-            LuaCsSetup.Instance.EventService.Add(EventName, Identifier, Callback);
-        }
-
         // ---------------------------------------- Lua Helper Functions -------------------------------------------------- \\
 
         // larp
@@ -2271,31 +2261,13 @@ namespace Neurotrauma
         /// <summary>
         /// Registers a new command in the debug console.
         /// </summary>
-        public static void AddCommand(string CommandName, string Help, Action<string[]> OnExecute, Func<string[][]> GetValidArgs = null, bool IsCheat = false)
+        public static void AddCommand(string CommandName, string Help, Action<string[]> OnExecute, Func<string[][]>? GetValidArgs = null, bool IsCheat = false)
         {
-            DebugConsole.commands.Add(new DebugConsole.Command(
-                CommandName, 
+            Initialization.Instance.CommandsService.RegisterCommand(CommandName,
                 Help,
                 OnExecute,
                 GetValidArgs,
-                IsCheat
-                ));
-        }
-
-        /// <summary>
-        /// Registers a new command in the debug console.
-        /// </summary>
-        public static void AddCommand(string CommandName, string Help, LuaCsAction OnExecute, LuaCsAction GetValidArgs = null, bool IsCheat = false)
-        {
-            //Func<string[][]> NewValidateArgs = () => { return ;  };
-
-            //DebugConsole.commands.Add(new DebugConsole.Command(
-                //CommandName,
-                //Help,
-                //(string[] args) => { OnExecute.Invoke(args); },
-                //() => { return GetValidArgs?.Invoke(); },
-                //IsCheat
-                //));
+                IsCheat);
         }
 
         // ---------------------------------------- NEW AMPUTATION FUNCTIONS ----------------------------------------

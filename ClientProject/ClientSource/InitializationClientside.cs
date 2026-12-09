@@ -41,7 +41,7 @@ public partial class Initialization
         });
     }
 
-    partial void DisposeClient()
+    private partial void DisposeProjectSpecific()
     {
         ButtonsHUI.RemoveNTButtons();
         ConfigurationMenu.RemoveConfigButtonFromPauseMenu();

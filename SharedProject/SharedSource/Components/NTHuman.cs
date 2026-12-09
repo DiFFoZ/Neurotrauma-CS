@@ -1,5 +1,3 @@
-using Barotrauma.LuaCs.Compatibility;
-using MonoMod.RuntimeDetour;
 using static Neurotrauma.NTAfflictions;
 using static Neurotrauma.NTAfflictions.NTSymptoms;
 
@@ -17,7 +15,7 @@ public class NTHuman
 
     public AfflictionPriority UpdatePriorityToAffliction()
     {
-        return (AfflictionPriority) UpdatePriority;
+        return (AfflictionPriority)UpdatePriority;
     }
 
     public static Dictionary<Character, NTHuman> NTHumans = new Dictionary<Character, NTHuman>();
@@ -29,10 +27,10 @@ public class NTHuman
     public Dictionary<String, bool> BoolStats { get; private set; }
     public Dictionary<String, float> FloatStats { get; private set; }
 
-    public Dictionary<String, int> AffDelay {  get; private set; }
+    public Dictionary<String, int> AffDelay { get; private set; }
 
     private NTSymptomsStorage Symptoms;
-    public Character Human {  get; private set; }
+    public Character Human { get; private set; }
 
     public CharacterTags Tags { get; private set; }
 
@@ -321,7 +319,8 @@ public class NTHuman
                 }
 
 
-            } else
+            }
+            else
             {
                 if (!r.Any(x => x.Key == affID))
                 {
@@ -337,10 +336,10 @@ public class NTHuman
 
             }
 
-        } 
+        }
 
         return r;
-        
+
     }
 
     /// <summary>
@@ -354,7 +353,7 @@ public class NTHuman
         EventService.Call("Neurotrauma.HumanUpdate.UpdateAfflictions", this, AfflictionsList, deltaTime);
 
         // Contains the delayed update times for limbs
-        Dictionary<string,int> limbUpdateDelays = new Dictionary<string,int>();
+        Dictionary<string, int> limbUpdateDelays = new Dictionary<string, int>();
 
         foreach (var kvp in AfflictionsList)
         {
@@ -425,7 +424,8 @@ public class NTHuman
                 }
                 limbUpdateDelays[affID] += 2;
                 HF.Wait(
-                () => {
+                () =>
+                {
                     aff.Update(this, affID, limb, affDeltaTime);
                 }, 2 + limbUpdateDelays[affID]);
             }
@@ -441,7 +441,7 @@ public class NTHuman
     {
         EventService.Call("Neurotrauma.HumanUpdate.PostHook", this, deltaTime);
 
-        SetAffliction("slowdown", Math.Clamp(100*(1f - GetFloatStat("speedmultiplier")), 0, 100));
+        SetAffliction("slowdown", Math.Clamp(100 * (1f - GetFloatStat("speedmultiplier")), 0, 100));
 
         if (this.Human != null && this.Human.IdFreed == false)
         {
@@ -619,7 +619,7 @@ public class NTHuman
         /// </summary>
         public Dictionary<String, NTSymptomData> getDictFromLimb(LimbType limb)
         {
-            switch(limb)
+            switch (limb)
             {
                 case LimbType.Head: return this.HeadAfflictions;
                 case LimbType.Torso: return this.TorsoAfflictions;
@@ -664,7 +664,7 @@ public class NTHuman
             }
             else
             {
-                this.Human.SetAffliction(Aff.ID, (float) Aff.MaxStrength);
+                this.Human.SetAffliction(Aff.ID, (float)Aff.MaxStrength);
             }
 
         }
@@ -723,7 +723,7 @@ public class NTHuman
                         else
                         {
                             this.Human.SetAffliction(Affliction.ID, 0);
-                        }   
+                        }
                     }
 
                     // because bread removes better than key

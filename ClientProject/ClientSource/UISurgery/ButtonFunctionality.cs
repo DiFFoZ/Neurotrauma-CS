@@ -446,6 +446,32 @@ namespace Neurotrauma.ClientSource
                 Frame = null;
             }
 
+            if (Buttons != null)
+            {
+                foreach (var button in Buttons)
+                {
+                    button.Value.OnClicked = null!;
+                }
+                Buttons.Clear();
+            }
+
+            if (ContextMenuButtons != null)
+            {
+                foreach (GUIButton button in ContextMenuButtons.Values)
+                {
+                    button.OnClicked = null!;
+                }
+                ContextMenuButtons.Clear();
+            }
+            
+            ContextMenuAnchor = null;
+
+            if (ContextMenu != null)
+            {
+                ContextMenu.RectTransform.Parent = null;
+                ContextMenu = null;
+            }
+
             Harmony?.UnpatchSelf();
             Harmony = null;
         }

@@ -17,7 +17,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)sharedsource\harmonypatches\ProstheticSlots.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)sharedsource\hooks\Bodybags.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SharedSource\Hooks\CharacterEvents.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)SharedSource\Hooks\HookRegisters.cs" />
+    <Compile Include="..\SharedProject\SharedSource\Hooks\Hooks.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SharedSource\components\luacompat\RegisterTypes.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SharedSource\Config\Config.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SharedSource\Config\ConfigData.cs" />

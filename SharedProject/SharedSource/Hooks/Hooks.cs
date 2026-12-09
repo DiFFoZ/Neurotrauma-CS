@@ -1,10 +1,5 @@
-using Barotrauma;
-using Barotrauma.Networking;
-using HarmonyLib;
-using Microsoft.Xna.Framework;
+using Barotrauma.LuaCs.Events;
 using MoonSharp.Interpreter;
-using System.Reflection;
-using System.Runtime.ConstrainedExecution;
 using System.Xml.Linq;
 #pragma warning disable CS0618
 
@@ -14,26 +9,87 @@ public static class Hooks
 {
     public static void Register()
     {
-        HF.AddLuaHook("think", "NTCS.ThinkUpdate", OnThinkUpdate);
-        HF.AddLuaHook("changeFallDamage", "NTCS.FallDamage", OnFallDamageReceived);
-        HF.AddLuaHook("character.created", "NTCS.CharacterCreated", OnCharacterCreated);
-        HF.AddLuaHook("character.death", "NTCS.CharacterDeath", OnCharacterDeath);
-        HF.AddLuaHook("character.CPRSuccess", "NTCS.CPRSuccess", OnCPRSuccess);
-        HF.AddLuaHook("character.CPRFailed", "NTCS.CPRFailed", OnCPRFailure);
-        HF.AddLuaHook("NTCS.CauseScreams", "NTCS.CauseScreams", OnScreamTriggered);
-        HF.AddLuaHook("NTCS.SpawnMedicalStarterCrate", "NTCS.SpawnMedicalStarterCrate", OnMedStarterCrateSpawn);
-        HF.AddLuaHook("character.giveJobItems", "NTCS.GiveHealthscannerBatteries", OnGiveJobItems);
-        HF.AddLuaHook("NT.multiscalpel.incision", "NTCS.multiscalpel.incision", OnMultiscalpelIncision);
-        HF.AddLuaHook("NT.multiscalpel.bandage", "NTCS.multiscalpel.bandage", OnMultiscalpelBandage);
-        HF.AddLuaHook("NT.multiscalpel.speedflex", "NTCS.multiscalpel.speedflex", OnMultiscalpelSpeedflex);
-        HF.AddLuaHook("OnInsertedIntoBloodAnalyzer", "NTCS.BloodAnalyzer", OnBloodAnalyzer);
-        HF.AddLuaHook("surgerytable.update", "NTCS.SurgeryTable", OnSurgeryTableUpdate);
-        HF.AddLuaHook("roundStart", "NTCS.RoundStartFixItems", OnRoundStart);
-        HF.AddLuaHook("item.created", "NTCS.ItemCreatedFixItems", OnItemCreated);
-        HF.AddLuaHook("NT.RotOrgan", "NTCS.RotOrgan", OnOrganRot);
-        HF.AddLuaHook("NTCS.DragFast", "NTCS.DragFast", OnFastDrag);
-        HF.AddLuaHook("NTCS.setvisualsym", "NTCS.setvisualsym", SetVisualSym);
-        HF.AddLuaHook("roundEnd", "NTCS.RoundEndCleanup", OnRoundEnd);
+        var subscriber = new EventSubscriber();
+        var events = Initialization.Instance.EventService;
+        events.Subscribe<IEventUpdate>(subscriber);
+        events.Subscribe<IEventChangeFallDamage>(subscriber);
+        events.Subscribe<IEventCharacterCreated>(subscriber);
+        events.Subscribe<IEventCharacterDeath>(subscriber);
+        events.Subscribe<IEventGiveCharacterJobItems>(subscriber);
+        events.Subscribe<IEventRoundStarted>(subscriber);
+        events.Subscribe<IEventItemCreated>(subscriber);
+        events.Subscribe<IEventRoundEnded>(subscriber);
+
+        AddLuaHook("character.CPRSuccess", "NTCS.CPRSuccess", OnCPRSuccess);
+        AddLuaHook("character.CPRFailed", "NTCS.CPRFailed", OnCPRFailure);
+        AddLuaHook("NTCS.CauseScreams", "NTCS.CauseScreams", OnScreamTriggered);
+        AddLuaHook("NTCS.SpawnMedicalStarterCrate", "NTCS.SpawnMedicalStarterCrate", OnMedStarterCrateSpawn);
+        AddLuaHook("NT.multiscalpel.incision", "NTCS.multiscalpel.incision", OnMultiscalpelIncision);
+        AddLuaHook("NT.multiscalpel.bandage", "NTCS.multiscalpel.bandage", OnMultiscalpelBandage);
+        AddLuaHook("NT.multiscalpel.speedflex", "NTCS.multiscalpel.speedflex", OnMultiscalpelSpeedflex);
+        AddLuaHook("OnInsertedIntoBloodAnalyzer", "NTCS.BloodAnalyzer", OnBloodAnalyzer);
+        AddLuaHook("surgerytable.update", "NTCS.SurgeryTable", OnSurgeryTableUpdate);
+        AddLuaHook("NT.RotOrgan", "NTCS.RotOrgan", OnOrganRot);
+        AddLuaHook("NTCS.DragFast", "NTCS.DragFast", OnFastDrag);
+        AddLuaHook("NTCS.setvisualsym", "NTCS.setvisualsym", SetVisualSym);
+    }
+
+    public static void AddLuaHook(string name, string id, LuaCsFunc callback)
+    {
+        // Lua events are not called via our event service, using main event service instead
+        LuaCsSetup.Instance.EventService.Add(name, id, callback);
+    }
+
+    private sealed class EventSubscriber :
+        IEventUpdate,
+        IEventChangeFallDamage,
+        IEventCharacterCreated,
+        IEventCharacterDeath,
+        IEventGiveCharacterJobItems,
+        IEventRoundStarted,
+        IEventItemCreated,
+        IEventRoundEnded
+    {
+        public void OnUpdate(double fixedDeltaTime)
+        {
+            Hooks.OnThinkUpdate();
+        }
+
+        public float? OnChangeFallDamage(float impactDamage, Character character, Vector2 impactPos, Vector2 velocity)
+        {
+            Hooks.OnFallDamageReceived([impactDamage, character, impactPos, velocity]);
+            return 0;
+        }
+
+        public void OnCharacterCreated(Character character)
+        {
+            Hooks.OnCharacterCreated([character]);
+        }
+
+        public void OnCharacterDeath(Character character, Affliction causeOfDeathAffliction, CauseOfDeathType causeOfDeathType)
+        {
+            Hooks.OnCharacterDeath([character, causeOfDeathAffliction, causeOfDeathType]);
+        }
+
+        public void OnGiveCharacterJobItems(Character character, WayPoint spawnPoint, bool isPvPMode)
+        {
+            OnGiveJobItems([character, spawnPoint, isPvPMode]);
+        }
+
+        public void OnRoundStart()
+        {
+            Hooks.OnRoundStart([]);
+        }
+
+        public void OnItemCreated(Item item)
+        {
+            Hooks.OnItemCreated([item]);
+        }
+
+        public void OnRoundEnd()
+        {
+            Hooks.OnRoundEnd([]);
+        }
     }
 
     // All functions that should trigger every tick.
@@ -164,8 +220,8 @@ public static class Hooks
 
     public static object? SetVisualSym(params object[] args)
     {
-        Character ?AffectedCharacter = args[2] as Character;
-        XElement ?element = args[5] as XElement;
+        Character? AffectedCharacter = args[2] as Character;
+        XElement? element = args[5] as XElement;
 
         if (element == null || AffectedCharacter == null)
         {

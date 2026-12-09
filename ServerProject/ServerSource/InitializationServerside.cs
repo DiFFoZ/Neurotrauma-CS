@@ -1,6 +1,4 @@
-﻿using Barotrauma;
-using Barotrauma.Networking;
-using Barotrauma.Plugins;
+﻿using Barotrauma.Networking;
 
 namespace Neurotrauma;
 
@@ -71,7 +69,7 @@ public partial class Initialization
         });
     }
 
-    partial void DisposeServer()
+    private partial void DisposeProjectSpecific()
     {
         LastButtonUsed.Clear();
     }
