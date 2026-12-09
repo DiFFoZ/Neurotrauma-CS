@@ -44,7 +44,7 @@ namespace Neurotrauma
         // Add a button to the Pause Menu to open the Config UI.
         public static void AddConfigButtonToPauseMenu()
         {
-            if (!GUI.PauseMenuOpen)
+            if (!GUI.PauseMenuOpen || NTPauseMenuButton != null)
             {
                 return;
             }
@@ -68,6 +68,7 @@ namespace Neurotrauma
             if (NTPauseMenuButton != null)
             {
                 NTPauseMenuButton.RectTransform.Parent = null;
+                NTPauseMenuButton.OnClicked = null;
                 NTPauseMenuButton = null;
             }
 
